@@ -1,0 +1,9 @@
+{
+  "high_confidence_market": {
+    "enabled": false,
+    "series_ticker": "KXNBAGAME",
+    "min_yes_ask_dollars": 0.8,
+    "polling_frequency_secs": 1,
+    "active_only": true
+  }
+}

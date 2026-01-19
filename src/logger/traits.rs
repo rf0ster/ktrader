@@ -21,12 +21,15 @@ use super::level::LogLevel;
 ///     }
 /// }
 /// ```
+///
+/// The trait is also implemented for `Box<dyn Logger>` to allow wrapping
+/// in `Arc` for shared ownership across threads.
 pub trait Logger: Send + Sync {
     /// Core logging method - must be implemented by all loggers.
     fn log(&self, level: LogLevel, message: &str);
 
     /// Log a debug message.
-    fn dbug(&self, message: &str) {
+    fn debug(&self, message: &str) {
         self.log(LogLevel::Debug, message);
     }
 
@@ -46,12 +49,19 @@ pub trait Logger: Send + Sync {
     }
 
     /// Log an error message.
-    fn erro(&self, message: &str) {
+    fn error(&self, message: &str) {
         self.log(LogLevel::Error, message);
     }
 
     /// Log a fatal message.
-    fn fatl(&self, message: &str) {
+    fn fatal(&self, message: &str) {
         self.log(LogLevel::Fatal, message);
+    }
+}
+
+/// Blanket implementation for boxed loggers, enabling Arc wrapping.
+impl Logger for Box<dyn Logger> {
+    fn log(&self, level: LogLevel, message: &str) {
+        (**self).log(level, message);
     }
 }

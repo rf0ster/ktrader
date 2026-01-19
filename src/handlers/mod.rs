@@ -15,7 +15,7 @@ pub mod series;
 // Re-export handlers for convenient access in main.rs
 pub use events::get_events;
 pub use exchange::get_exchange_status;
-pub use filters::get_nba_games;
+pub use filters::get_filtered_markets;
 pub use market::get_markets;
 pub use portfolio::get_portfolio_balance;
 pub use series::get_series;
