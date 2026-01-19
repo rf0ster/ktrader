@@ -339,6 +339,257 @@ pub struct MarketsResponse {
     pub cursor: Option<String>,
 }
 
+/// Response from GET /markets/{ticker}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MarketResponse {
+    pub market: Market,
+}
+
+// =============================================================================
+// ORDERBOOK TYPES
+// =============================================================================
+
+/// Orderbook level represented as [price, count].
+pub type OrderbookLevel = Vec<f64>;
+
+/// Price level in dollars represented as [dollars_string, count].
+pub type PriceLevelDollars = Vec<serde_json::Value>;
+
+/// Price level in dollars with fixed-point count [dollars_string, count_fp].
+pub type PriceLevelDollarsCountFp = Vec<String>;
+
+/// Legacy orderbook with integer counts.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Orderbook {
+    /// YES side price levels [price, count]
+    #[serde(rename = "yes", default)]
+    pub yes_levels: Vec<OrderbookLevel>,
+
+    /// NO side price levels [price, count]
+    #[serde(rename = "no", default)]
+    pub no_levels: Vec<OrderbookLevel>,
+
+    /// YES side price levels in dollars
+    #[serde(default)]
+    pub yes_dollars: Vec<PriceLevelDollars>,
+
+    /// NO side price levels in dollars
+    #[serde(default)]
+    pub no_dollars: Vec<PriceLevelDollars>,
+}
+
+/// Orderbook with fixed-point contract counts.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct OrderbookCountFp {
+    /// YES side price levels in dollars with fp counts
+    #[serde(default)]
+    pub yes_dollars: Vec<PriceLevelDollarsCountFp>,
+
+    /// NO side price levels in dollars with fp counts
+    #[serde(default)]
+    pub no_dollars: Vec<PriceLevelDollarsCountFp>,
+}
+
+/// Response from GET /markets/{ticker}/orderbook
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct OrderbookResponse {
+    /// Legacy integer-count orderbook
+    pub orderbook: Orderbook,
+
+    /// Orderbook with fixed-point contract counts
+    pub orderbook_fp: OrderbookCountFp,
+}
+
+// =============================================================================
+// CANDLESTICK TYPES
+// =============================================================================
+
+/// OHLC distribution for bid/ask prices.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BidAskDistribution {
+    /// Offer price at the start of the period (in cents)
+    pub open: i64,
+
+    /// Offer price at the start of the period (in dollars)
+    pub open_dollars: String,
+
+    /// Lowest offer price during the period (in cents)
+    pub low: i64,
+
+    /// Lowest offer price during the period (in dollars)
+    pub low_dollars: String,
+
+    /// Highest offer price during the period (in cents)
+    pub high: i64,
+
+    /// Highest offer price during the period (in dollars)
+    pub high_dollars: String,
+
+    /// Offer price at the end of the period (in cents)
+    pub close: i64,
+
+    /// Offer price at the end of the period (in dollars)
+    pub close_dollars: String,
+}
+
+/// OHLC distribution for trade prices.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PriceDistribution {
+    /// First traded YES contract price during the period (in cents)
+    pub open: Option<i64>,
+
+    /// First traded YES contract price during the period (in dollars)
+    pub open_dollars: Option<String>,
+
+    /// Lowest traded YES contract price during the period (in cents)
+    pub low: Option<i64>,
+
+    /// Lowest traded YES contract price during the period (in dollars)
+    pub low_dollars: Option<String>,
+
+    /// Highest traded YES contract price during the period (in cents)
+    pub high: Option<i64>,
+
+    /// Highest traded YES contract price during the period (in dollars)
+    pub high_dollars: Option<String>,
+
+    /// Last traded YES contract price during the period (in cents)
+    pub close: Option<i64>,
+
+    /// Last traded YES contract price during the period (in dollars)
+    pub close_dollars: Option<String>,
+
+    /// Mean traded YES contract price during the period (in cents)
+    pub mean: Option<i64>,
+
+    /// Mean traded YES contract price during the period (in dollars)
+    pub mean_dollars: Option<String>,
+
+    /// Last traded YES contract price before the period (in cents)
+    pub previous: Option<i64>,
+
+    /// Last traded YES contract price before the period (in dollars)
+    pub previous_dollars: Option<String>,
+
+    /// Minimum close price during the period (in cents)
+    pub min: Option<i64>,
+
+    /// Minimum close price during the period (in dollars)
+    pub min_dollars: Option<String>,
+
+    /// Maximum close price during the period (in cents)
+    pub max: Option<i64>,
+
+    /// Maximum close price during the period (in dollars)
+    pub max_dollars: Option<String>,
+}
+
+/// A market candlestick data point.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MarketCandlestick {
+    /// Unix timestamp for the inclusive end of the candlestick period
+    pub end_period_ts: i64,
+
+    /// OHLC data for YES buy offers
+    pub yes_bid: BidAskDistribution,
+
+    /// OHLC data for YES sell offers
+    pub yes_ask: BidAskDistribution,
+
+    /// OHLC and more data for trade YES contract prices
+    pub price: PriceDistribution,
+
+    /// Number of contracts bought during the period
+    pub volume: i64,
+
+    /// String representation of contracts bought during the period
+    pub volume_fp: String,
+
+    /// Number of contracts bought by end of the period
+    pub open_interest: i64,
+
+    /// String representation of contracts bought by end of the period
+    pub open_interest_fp: String,
+}
+
+/// Candlestick data for a single market.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MarketCandlesticksResponse {
+    /// Market ticker
+    pub market_ticker: String,
+
+    /// Array of candlestick data points for the market
+    pub candlesticks: Vec<MarketCandlestick>,
+}
+
+/// Response from GET /markets/candlesticks (batch endpoint)
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BatchGetMarketCandlesticksResponse {
+    /// Array of market candlestick data, one entry per requested market
+    pub markets: Vec<MarketCandlesticksResponse>,
+}
+
+// =============================================================================
+// TRADE TYPES
+// =============================================================================
+
+/// Taker side of a trade.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TakerSide {
+    Yes,
+    No,
+}
+
+/// A trade on a market.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Trade {
+    /// Unique identifier for this trade
+    pub trade_id: String,
+
+    /// Market ticker
+    pub ticker: String,
+
+    /// Number of contracts traded
+    pub count: i64,
+
+    /// Number of contracts as fixed-point string
+    pub count_fp: String,
+
+    /// YES price for this trade in cents
+    pub yes_price: i64,
+
+    /// NO price for this trade in cents
+    pub no_price: i64,
+
+    /// YES price in dollars
+    pub yes_price_dollars: String,
+
+    /// NO price in dollars
+    pub no_price_dollars: String,
+
+    /// Side for the taker of this trade
+    pub taker_side: TakerSide,
+
+    /// When this trade was executed
+    pub created_time: Option<String>,
+
+    /// Trade price (deprecated)
+    #[serde(default)]
+    pub price: f64,
+}
+
+/// Response from GET /markets/trades
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TradesResponse {
+    /// List of trades
+    pub trades: Vec<Trade>,
+
+    /// Cursor for pagination
+    #[serde(default)]
+    pub cursor: String,
+}
+
 // =============================================================================
 // REQUEST TYPES
 // =============================================================================
@@ -511,6 +762,196 @@ impl GetMarketsParams {
                 MveFilter::Exclude => "exclude",
             };
             pairs.push(("mve_filter", filter_str.to_string()));
+        }
+
+        pairs
+    }
+}
+
+/// Parameters for GET /markets/candlesticks endpoint (batch).
+///
+/// All parameters except `include_latest_before_start` are required.
+///
+/// # Example
+///
+/// ```ignore
+/// let params = BatchGetCandlesticksParams::new(
+///     "INXD-24JAN01-T3500,INXD-24JAN01-T3600",
+///     1704067200,
+///     1704153600,
+///     60, // 60 minutes = 1 hour
+/// );
+///
+/// let candlesticks = client.market().batch_get_candlesticks(params).await?;
+/// ```
+#[derive(Debug, Clone)]
+pub struct BatchGetCandlesticksParams {
+    /// Comma-separated list of market tickers (maximum 100)
+    pub(crate) market_tickers: String,
+    /// Start timestamp in Unix seconds
+    pub(crate) start_ts: i64,
+    /// End timestamp in Unix seconds
+    pub(crate) end_ts: i64,
+    /// Candlestick period interval in minutes
+    pub(crate) period_interval: i32,
+    /// If true, prepends the latest candlestick available before start_ts
+    pub(crate) include_latest_before_start: Option<bool>,
+}
+
+impl BatchGetCandlesticksParams {
+    /// Create a new params builder with all required parameters.
+    ///
+    /// # Arguments
+    ///
+    /// * `market_tickers` - Comma-separated list of market tickers (max 100)
+    /// * `start_ts` - Start timestamp in Unix seconds
+    /// * `end_ts` - End timestamp in Unix seconds
+    /// * `period_interval` - Candlestick period interval in minutes
+    pub fn new(
+        market_tickers: impl Into<String>,
+        start_ts: i64,
+        end_ts: i64,
+        period_interval: i32,
+    ) -> Self {
+        Self {
+            market_tickers: market_tickers.into(),
+            start_ts,
+            end_ts,
+            period_interval,
+            include_latest_before_start: None,
+        }
+    }
+
+    /// If true, prepends the latest candlestick available before start_ts.
+    ///
+    /// This synthetic candlestick is created by finding the most recent real
+    /// candlestick before start_ts and projecting it forward.
+    pub fn include_latest_before_start(mut self, include: bool) -> Self {
+        self.include_latest_before_start = Some(include);
+        self
+    }
+
+    /// Build query parameters as key-value pairs.
+    pub(crate) fn to_query_pairs(&self) -> Vec<(&'static str, String)> {
+        let mut pairs = Vec::new();
+
+        pairs.push(("market_tickers", self.market_tickers.clone()));
+        pairs.push(("start_ts", self.start_ts.to_string()));
+        pairs.push(("end_ts", self.end_ts.to_string()));
+        pairs.push(("period_interval", self.period_interval.to_string()));
+
+        if let Some(include) = self.include_latest_before_start {
+            pairs.push(("include_latest_before_start", include.to_string()));
+        }
+
+        pairs
+    }
+}
+
+/// Parameters for GET /markets/trades endpoint.
+///
+/// # Example
+///
+/// ```ignore
+/// let params = GetTradesParams::new()
+///     .ticker("INXD-24JAN01-T3500")
+///     .limit(100);
+///
+/// let trades = client.market().get_trades(params).await?;
+/// ```
+#[derive(Debug, Default, Clone)]
+pub struct GetTradesParams {
+    pub(crate) ticker: Option<String>,
+    pub(crate) limit: Option<i64>,
+    pub(crate) cursor: Option<String>,
+    pub(crate) min_ts: Option<i64>,
+    pub(crate) max_ts: Option<i64>,
+}
+
+impl GetTradesParams {
+    /// Create a new empty params builder.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Filter by market ticker.
+    pub fn ticker(mut self, ticker: impl Into<String>) -> Self {
+        self.ticker = Some(ticker.into());
+        self
+    }
+
+    /// Set the number of results per page (max 1000).
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+
+    /// Pagination cursor from previous response.
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+
+    /// Filter trades after this Unix timestamp.
+    pub fn min_ts(mut self, ts: i64) -> Self {
+        self.min_ts = Some(ts);
+        self
+    }
+
+    /// Filter trades before this Unix timestamp.
+    pub fn max_ts(mut self, ts: i64) -> Self {
+        self.max_ts = Some(ts);
+        self
+    }
+
+    /// Build query parameters as key-value pairs.
+    pub(crate) fn to_query_pairs(&self) -> Vec<(&'static str, String)> {
+        let mut pairs = Vec::new();
+
+        if let Some(ref ticker) = self.ticker {
+            pairs.push(("ticker", ticker.clone()));
+        }
+        if let Some(limit) = self.limit {
+            pairs.push(("limit", limit.to_string()));
+        }
+        if let Some(ref cursor) = self.cursor {
+            pairs.push(("cursor", cursor.clone()));
+        }
+        if let Some(ts) = self.min_ts {
+            pairs.push(("min_ts", ts.to_string()));
+        }
+        if let Some(ts) = self.max_ts {
+            pairs.push(("max_ts", ts.to_string()));
+        }
+
+        pairs
+    }
+}
+
+/// Parameters for GET /markets/{ticker}/orderbook endpoint.
+#[derive(Debug, Default, Clone)]
+pub struct GetOrderbookParams {
+    pub(crate) depth: Option<i64>,
+}
+
+impl GetOrderbookParams {
+    /// Create a new empty params builder.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Set the orderbook depth (number of levels per side).
+    pub fn depth(mut self, depth: i64) -> Self {
+        self.depth = Some(depth);
+        self
+    }
+
+    /// Build query parameters as key-value pairs.
+    pub(crate) fn to_query_pairs(&self) -> Vec<(&'static str, String)> {
+        let mut pairs = Vec::new();
+
+        if let Some(depth) = self.depth {
+            pairs.push(("depth", depth.to_string()));
         }
 
         pairs

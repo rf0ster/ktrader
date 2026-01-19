@@ -110,6 +110,39 @@ pub struct SeriesResponse {
     pub series: Vec<Series>,
 }
 
+/// Response from GET /series/{series_ticker}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SingleSeriesResponse {
+    /// The series data
+    pub series: Series,
+}
+
+/// A scheduled fee change for a series.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SeriesFeeChange {
+    /// Unique identifier for this fee change
+    pub id: String,
+
+    /// Series ticker this fee change applies to
+    pub series_ticker: String,
+
+    /// New fee type for the series
+    pub fee_type: FeeType,
+
+    /// New fee multiplier for the series
+    pub fee_multiplier: f64,
+
+    /// Timestamp when this fee change is scheduled to take effect
+    pub scheduled_ts: String,
+}
+
+/// Response from GET /series/fee_changes
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SeriesFeeChangesResponse {
+    /// Array of scheduled fee changes
+    pub series_fee_change_arr: Vec<SeriesFeeChange>,
+}
+
 // =============================================================================
 // REQUEST TYPES
 // =============================================================================
@@ -180,6 +213,58 @@ impl GetSeriesParams {
         }
         if let Some(include) = self.include_volume {
             pairs.push(("include_volume", include.to_string()));
+        }
+
+        pairs
+    }
+}
+
+/// Parameters for GET /series/fee_changes endpoint.
+///
+/// Use the builder pattern to construct query parameters.
+///
+/// # Example
+///
+/// ```ignore
+/// let params = GetSeriesFeeChangesParams::new()
+///     .series_ticker("INXD")
+///     .show_historical(true);
+///
+/// let fee_changes = client.series().get_series_fee_changes(params).await?;
+/// ```
+#[derive(Debug, Default, Clone)]
+pub struct GetSeriesFeeChangesParams {
+    pub(crate) series_ticker: Option<String>,
+    pub(crate) show_historical: Option<bool>,
+}
+
+impl GetSeriesFeeChangesParams {
+    /// Create a new empty params builder.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Filter by series ticker.
+    pub fn series_ticker(mut self, ticker: impl Into<String>) -> Self {
+        self.series_ticker = Some(ticker.into());
+        self
+    }
+
+    /// Include historical fee changes.
+    pub fn show_historical(mut self, show: bool) -> Self {
+        self.show_historical = Some(show);
+        self
+    }
+
+    /// Build query parameters as key-value pairs.
+    pub(crate) fn to_query_pairs(&self) -> Vec<(&'static str, String)> {
+        let mut pairs = Vec::new();
+
+        if let Some(ref ticker) = self.series_ticker {
+            pairs.push(("series_ticker", ticker.clone()));
+        }
+        if let Some(show) = self.show_historical {
+            pairs.push(("show_historical", show.to_string()));
         }
 
         pairs

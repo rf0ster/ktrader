@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 //! Kalshi API Client
 //!
 //! This module provides a client for interacting with the Kalshi prediction
