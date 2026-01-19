@@ -608,21 +608,21 @@ pub struct TradesResponse {
 ///
 /// let markets = client.market().list(params).await?;
 /// ```
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, Deserialize)]
 pub struct GetMarketsParams {
-    pub(crate) limit: Option<i64>,
-    pub(crate) cursor: Option<String>,
-    pub(crate) event_ticker: Option<String>,
-    pub(crate) series_ticker: Option<String>,
-    pub(crate) min_created_ts: Option<i64>,
-    pub(crate) max_created_ts: Option<i64>,
-    pub(crate) min_close_ts: Option<i64>,
-    pub(crate) max_close_ts: Option<i64>,
-    pub(crate) min_settled_ts: Option<i64>,
-    pub(crate) max_settled_ts: Option<i64>,
-    pub(crate) status: Option<MarketStatus>,
-    pub(crate) tickers: Option<String>,
-    pub(crate) mve_filter: Option<MveFilter>,
+    pub limit: Option<i64>,
+    pub cursor: Option<String>,
+    pub event_ticker: Option<String>,
+    pub series_ticker: Option<String>,
+    pub min_created_ts: Option<i64>,
+    pub max_created_ts: Option<i64>,
+    pub min_close_ts: Option<i64>,
+    pub max_close_ts: Option<i64>,
+    pub min_settled_ts: Option<i64>,
+    pub max_settled_ts: Option<i64>,
+    pub status: Option<MarketStatus>,
+    pub tickers: Option<String>,
+    pub mve_filter: Option<MveFilter>,
 }
 
 impl GetMarketsParams {
@@ -784,18 +784,18 @@ impl GetMarketsParams {
 ///
 /// let candlesticks = client.market().batch_get_candlesticks(params).await?;
 /// ```
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct BatchGetCandlesticksParams {
     /// Comma-separated list of market tickers (maximum 100)
-    pub(crate) market_tickers: String,
+    pub market_tickers: String,
     /// Start timestamp in Unix seconds
-    pub(crate) start_ts: i64,
+    pub start_ts: i64,
     /// End timestamp in Unix seconds
-    pub(crate) end_ts: i64,
+    pub end_ts: i64,
     /// Candlestick period interval in minutes
-    pub(crate) period_interval: i32,
+    pub period_interval: i32,
     /// If true, prepends the latest candlestick available before start_ts
-    pub(crate) include_latest_before_start: Option<bool>,
+    pub include_latest_before_start: Option<bool>,
 }
 
 impl BatchGetCandlesticksParams {
@@ -859,13 +859,13 @@ impl BatchGetCandlesticksParams {
 ///
 /// let trades = client.market().get_trades(params).await?;
 /// ```
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, Deserialize)]
 pub struct GetTradesParams {
-    pub(crate) ticker: Option<String>,
-    pub(crate) limit: Option<i64>,
-    pub(crate) cursor: Option<String>,
-    pub(crate) min_ts: Option<i64>,
-    pub(crate) max_ts: Option<i64>,
+    pub ticker: Option<String>,
+    pub limit: Option<i64>,
+    pub cursor: Option<String>,
+    pub min_ts: Option<i64>,
+    pub max_ts: Option<i64>,
 }
 
 impl GetTradesParams {
@@ -929,9 +929,9 @@ impl GetTradesParams {
 }
 
 /// Parameters for GET /markets/{ticker}/orderbook endpoint.
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, Deserialize)]
 pub struct GetOrderbookParams {
-    pub(crate) depth: Option<i64>,
+    pub depth: Option<i64>,
 }
 
 impl GetOrderbookParams {

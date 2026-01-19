@@ -160,12 +160,12 @@ pub struct SeriesFeeChangesResponse {
 ///
 /// let series = client.series().get_series(params).await?;
 /// ```
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, Deserialize)]
 pub struct GetSeriesParams {
-    pub(crate) category: Option<String>,
-    pub(crate) tags: Option<String>,
-    pub(crate) include_product_metadata: Option<bool>,
-    pub(crate) include_volume: Option<bool>,
+    pub category: Option<String>,
+    pub tags: Option<String>,
+    pub include_product_metadata: Option<bool>,
+    pub include_volume: Option<bool>,
 }
 
 impl GetSeriesParams {
@@ -232,10 +232,10 @@ impl GetSeriesParams {
 ///
 /// let fee_changes = client.series().get_series_fee_changes(params).await?;
 /// ```
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, Deserialize)]
 pub struct GetSeriesFeeChangesParams {
-    pub(crate) series_ticker: Option<String>,
-    pub(crate) show_historical: Option<bool>,
+    pub series_ticker: Option<String>,
+    pub show_historical: Option<bool>,
 }
 
 impl GetSeriesFeeChangesParams {
@@ -265,6 +265,37 @@ impl GetSeriesFeeChangesParams {
         }
         if let Some(show) = self.show_historical {
             pairs.push(("show_historical", show.to_string()));
+        }
+
+        pairs
+    }
+}
+
+/// Parameters for GET /series/{series_ticker} endpoint.
+#[derive(Debug, Default, Clone, Deserialize)]
+pub struct GetSeriesByTickerParams {
+    /// If true, includes total volume traded across all events in this series.
+    pub include_volume: Option<bool>,
+}
+
+impl GetSeriesByTickerParams {
+    /// Create a new empty params builder.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Include total volume traded across all events in this series.
+    pub fn include_volume(mut self, include: bool) -> Self {
+        self.include_volume = Some(include);
+        self
+    }
+
+    /// Build query parameters as key-value pairs.
+    pub(crate) fn to_query_pairs(&self) -> Vec<(&'static str, String)> {
+        let mut pairs = Vec::new();
+
+        if let Some(include) = self.include_volume {
+            pairs.push(("include_volume", include.to_string()));
         }
 
         pairs

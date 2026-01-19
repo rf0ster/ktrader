@@ -2,6 +2,7 @@
 //!
 //! This is the entry point for our Kalshi trading application.
 
+mod api;
 mod config;
 mod filters;
 mod handlers;
@@ -12,18 +13,11 @@ mod workflows;
 
 use std::sync::Arc;
 
-use axum::{routing::get, Router};
-
 use config::load_config;
-use handlers::{get_events, get_exchange_status, get_filtered_markets, get_markets, get_portfolio_balance, get_series};
 use kalshi::KalshiClient;
 use logger::init_logger;
 use state::AppState;
 use workflows::run_high_confidence_market_workflow;
-
-async fn hello_world() -> &'static str {
-    "Welcome to Kalshi Trader API"
-}
 
 #[tokio::main]
 async fn main() {
@@ -46,15 +40,7 @@ async fn main() {
         state.logger.clone(),
     ));
 
-    let app = Router::new()
-        .route("/", get(hello_world))
-        .route("/events", get(get_events))
-        .route("/exchange/status", get(get_exchange_status))
-        .route("/filters/markets", get(get_filtered_markets))
-        .route("/markets", get(get_markets))
-        .route("/portfolio/balance", get(get_portfolio_balance))
-        .route("/series", get(get_series))
-        .with_state(state);
+    let app = api::router::router().with_state(state);
     log.info("Routes configured");
 
     let address = "0.0.0.0:3000";

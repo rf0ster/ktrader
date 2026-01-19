@@ -72,16 +72,17 @@ pub struct MilestonesResponse {
 // =============================================================================
 
 /// Parameters for GET /milestones endpoint.
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, Deserialize)]
 pub struct GetMilestonesParams {
-    pub(crate) limit: i32,
-    pub(crate) minimum_start_date: Option<String>,
-    pub(crate) category: Option<String>,
-    pub(crate) competition: Option<String>,
-    pub(crate) source_id: Option<String>,
-    pub(crate) milestone_type: Option<String>,
-    pub(crate) related_event_ticker: Option<String>,
-    pub(crate) cursor: Option<String>,
+    pub limit: i32,
+    pub minimum_start_date: Option<String>,
+    pub category: Option<String>,
+    pub competition: Option<String>,
+    pub source_id: Option<String>,
+    #[serde(rename = "type")]
+    pub milestone_type: Option<String>,
+    pub related_event_ticker: Option<String>,
+    pub cursor: Option<String>,
 }
 
 impl GetMilestonesParams {

@@ -258,15 +258,15 @@ pub struct ForecastPercentilesHistoryResponse {
 ///
 /// let events = client.events().get_events(params).await?;
 /// ```
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, Deserialize)]
 pub struct GetEventsParams {
-    pub(crate) limit: Option<i64>,
-    pub(crate) cursor: Option<String>,
-    pub(crate) status: Option<EventStatus>,
-    pub(crate) series_ticker: Option<String>,
-    pub(crate) with_nested_markets: Option<bool>,
-    pub(crate) with_milestones: Option<bool>,
-    pub(crate) min_close_ts: Option<i64>,
+    pub limit: Option<i64>,
+    pub cursor: Option<String>,
+    pub status: Option<EventStatus>,
+    pub series_ticker: Option<String>,
+    pub with_nested_markets: Option<bool>,
+    pub with_milestones: Option<bool>,
+    pub min_close_ts: Option<i64>,
 }
 
 impl GetEventsParams {
@@ -352,15 +352,34 @@ impl GetEventsParams {
     }
 }
 
+/// Parameters for GET /events/{event_ticker} endpoint.
+#[derive(Debug, Default, Clone, Deserialize)]
+pub struct GetEventParams {
+    pub with_nested_markets: Option<bool>,
+}
+
+impl GetEventParams {
+    /// Create a new empty params builder.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Include nested markets in response.
+    pub fn with_nested_markets(mut self, include: bool) -> Self {
+        self.with_nested_markets = Some(include);
+        self
+    }
+}
+
 /// Parameters for GET /events/multivariate endpoint.
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, Deserialize)]
 pub struct GetMultivariateEventsParams {
-    pub(crate) limit: Option<i64>,
-    pub(crate) cursor: Option<String>,
-    pub(crate) status: Option<EventStatus>,
-    pub(crate) series_ticker: Option<String>,
-    pub(crate) collection_ticker: Option<String>,
-    pub(crate) with_nested_markets: Option<bool>,
+    pub limit: Option<i64>,
+    pub cursor: Option<String>,
+    pub status: Option<EventStatus>,
+    pub series_ticker: Option<String>,
+    pub collection_ticker: Option<String>,
+    pub with_nested_markets: Option<bool>,
 }
 
 impl GetMultivariateEventsParams {
@@ -443,7 +462,8 @@ impl GetMultivariateEventsParams {
 // =============================================================================
 
 /// Period interval for candlestick data.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(try_from = "i32")]
 pub enum CandlestickPeriodInterval {
     /// 1 minute interval
     OneMinute = 1,
@@ -453,12 +473,28 @@ pub enum CandlestickPeriodInterval {
     OneDay = 1440,
 }
 
+impl TryFrom<i32> for CandlestickPeriodInterval {
+    type Error = String;
+
+    fn try_from(value: i32) -> std::result::Result<Self, Self::Error> {
+        match value {
+            1 => Ok(CandlestickPeriodInterval::OneMinute),
+            60 => Ok(CandlestickPeriodInterval::OneHour),
+            1440 => Ok(CandlestickPeriodInterval::OneDay),
+            _ => Err(format!(
+                "Invalid period_interval: {}. Valid values: 1, 60, 1440",
+                value
+            )),
+        }
+    }
+}
+
 /// Parameters for GET /series/{series_ticker}/events/{ticker}/candlesticks endpoint.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct GetEventCandlesticksParams {
-    pub(crate) start_ts: i64,
-    pub(crate) end_ts: i64,
-    pub(crate) period_interval: CandlestickPeriodInterval,
+    pub start_ts: i64,
+    pub end_ts: i64,
+    pub period_interval: CandlestickPeriodInterval,
 }
 
 impl GetEventCandlesticksParams {
@@ -588,7 +624,8 @@ pub struct EventCandlesticksResponse {
 // =============================================================================
 
 /// Period interval for forecast percentile history.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(try_from = "i32")]
 pub enum ForecastPeriodInterval {
     /// 5-second intervals
     FiveSeconds = 0,
@@ -600,13 +637,30 @@ pub enum ForecastPeriodInterval {
     OneDay = 1440,
 }
 
+impl TryFrom<i32> for ForecastPeriodInterval {
+    type Error = String;
+
+    fn try_from(value: i32) -> std::result::Result<Self, Self::Error> {
+        match value {
+            0 => Ok(ForecastPeriodInterval::FiveSeconds),
+            1 => Ok(ForecastPeriodInterval::OneMinute),
+            60 => Ok(ForecastPeriodInterval::OneHour),
+            1440 => Ok(ForecastPeriodInterval::OneDay),
+            _ => Err(format!(
+                "Invalid period_interval: {}. Valid values: 0, 1, 60, 1440",
+                value
+            )),
+        }
+    }
+}
+
 /// Parameters for GET /series/{series_ticker}/events/{ticker}/forecast_percentile_history endpoint.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct GetForecastPercentileHistoryParams {
-    pub(crate) percentiles: Vec<i32>,
-    pub(crate) start_ts: i64,
-    pub(crate) end_ts: i64,
-    pub(crate) period_interval: ForecastPeriodInterval,
+    pub percentiles: Vec<i32>,
+    pub start_ts: i64,
+    pub end_ts: i64,
+    pub period_interval: ForecastPeriodInterval,
 }
 
 impl GetForecastPercentileHistoryParams {

@@ -62,22 +62,26 @@ impl<'a> LiveDataResource<'a> {
     ///
     /// # Arguments
     ///
-    /// * `milestone_ids` - Array of milestone IDs (max 100)
+    /// * `params` - Query parameters containing milestone IDs. Use `GetLiveDatasParams::new()` to build.
     ///
     /// # Example
     ///
     /// ```ignore
-    /// let data = client.live_data().get_live_datas(&["id1", "id2"]).await?;
+    /// let params = GetLiveDatasParams::new()
+    ///     .milestone_ids(vec!["id1".to_string(), "id2".to_string()]);
+    /// let data = client.live_data().get_live_datas(params).await?;
     /// for item in data.live_datas {
     ///     println!("{}: {:?}", item.milestone_id, item.details);
     /// }
     /// ```
-    pub async fn get_live_datas(&self, milestone_ids: &[&str]) -> Result<LiveDatasResponse> {
+    pub async fn get_live_datas(&self, params: GetLiveDatasParams) -> Result<LiveDatasResponse> {
+        let query_pairs = params.to_query_pairs();
+
         let mut request = self.client.http_client
             .get(format!("{}/live_data/batch", self.client.base_url));
 
-        for id in milestone_ids {
-            request = request.query(&[("milestone_ids", *id)]);
+        for (key, value) in query_pairs {
+            request = request.query(&[(key, value)]);
         }
 
         let response = request.send().await?;

@@ -78,25 +78,26 @@ impl<'a> EventsResource<'a> {
     /// # Arguments
     ///
     /// * `event_ticker` - The event ticker
-    /// * `with_nested_markets` - Include nested markets in response
+    /// * `params` - Query parameters for the request
     ///
     /// # Example
     ///
     /// ```ignore
-    /// let event = client.events().get_event("PRES-2024", true).await?;
+    /// let params = GetEventParams::new().with_nested_markets(true);
+    /// let event = client.events().get_event("PRES-2024", params).await?;
     /// println!("Event: {}", event.event.title);
     /// ```
     pub async fn get_event(
         &self,
         event_ticker: &str,
-        with_nested_markets: bool,
+        params: GetEventParams,
     ) -> Result<EventResponse> {
         let mut request = self.client.http_client.get(format!(
             "{}/events/{}",
             self.client.base_url, event_ticker
         ));
 
-        if with_nested_markets {
+        if let Some(true) = params.with_nested_markets {
             request = request.query(&[("with_nested_markets", "true")]);
         }
 

@@ -37,5 +37,8 @@ pub use client::KalshiClient;
 pub use error::{KalshiError, Result};
 #[allow(unused_imports)]
 pub use resources::events::{Event, EventsResponse};
-pub use resources::exchange::ExchangeStatus;
+pub use resources::exchange::{
+    AnnouncementsResponse, ExchangeStatus, FeeChangesResponse, GetFeeChangesParams,
+    ScheduleResponse, UserDataTimestampResponse,
+};
 pub use resources::portfolio::PortfolioBalance;

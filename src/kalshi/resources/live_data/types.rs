@@ -3,6 +3,39 @@
 use serde::{Deserialize, Serialize};
 
 // =============================================================================
+// REQUEST TYPES
+// =============================================================================
+
+/// Parameters for GET /live_data/batch endpoint.
+#[derive(Debug, Default, Clone, Deserialize)]
+pub struct GetLiveDatasParams {
+    /// Milestone IDs to fetch (can be repeated in query string)
+    #[serde(default)]
+    pub milestone_ids: Vec<String>,
+}
+
+impl GetLiveDatasParams {
+    /// Create a new empty params builder.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Set the milestone IDs to fetch.
+    pub fn milestone_ids(mut self, ids: Vec<String>) -> Self {
+        self.milestone_ids = ids;
+        self
+    }
+
+    /// Build query parameters as key-value pairs.
+    pub(crate) fn to_query_pairs(&self) -> Vec<(&'static str, String)> {
+        self.milestone_ids
+            .iter()
+            .map(|id| ("milestone_ids", id.clone()))
+            .collect()
+    }
+}
+
+// =============================================================================
 // RESPONSE TYPES
 // =============================================================================
 

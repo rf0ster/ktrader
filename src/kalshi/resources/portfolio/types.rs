@@ -710,16 +710,16 @@ pub struct SubaccountsResponse {
 // =============================================================================
 
 /// Parameters for GET /portfolio/orders
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, Deserialize)]
 pub struct GetOrdersParams {
-    pub(crate) ticker: Option<String>,
-    pub(crate) event_ticker: Option<String>,
-    pub(crate) min_ts: Option<i64>,
-    pub(crate) max_ts: Option<i64>,
-    pub(crate) status: Option<String>,
-    pub(crate) limit: Option<i64>,
-    pub(crate) cursor: Option<String>,
-    pub(crate) subaccount: Option<i32>,
+    pub ticker: Option<String>,
+    pub event_ticker: Option<String>,
+    pub min_ts: Option<i64>,
+    pub max_ts: Option<i64>,
+    pub status: Option<String>,
+    pub limit: Option<i64>,
+    pub cursor: Option<String>,
+    pub subaccount: Option<i32>,
 }
 
 impl GetOrdersParams {
@@ -798,7 +798,7 @@ impl GetOrdersParams {
 }
 
 /// Request body for creating an order.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CreateOrderRequest {
     pub ticker: String,
     pub side: String,
@@ -916,19 +916,19 @@ impl CreateOrderRequest {
 }
 
 /// Request body for batch creating orders.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BatchCreateOrdersRequest {
     pub orders: Vec<CreateOrderRequest>,
 }
 
 /// Request body for batch canceling orders.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BatchCancelOrdersRequest {
     pub ids: Vec<String>,
 }
 
 /// Request body for amending an order.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AmendOrderRequest {
     pub ticker: String,
     pub side: String,
@@ -950,7 +950,7 @@ pub struct AmendOrderRequest {
 }
 
 /// Request body for decreasing an order.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DecreaseOrderRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reduce_by: Option<i64>,
@@ -963,10 +963,10 @@ pub struct DecreaseOrderRequest {
 }
 
 /// Parameters for GET /portfolio/orders/queue_positions
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, Deserialize)]
 pub struct GetQueuePositionsParams {
-    pub(crate) ticker: Option<String>,
-    pub(crate) event_ticker: Option<String>,
+    pub ticker: Option<String>,
+    pub event_ticker: Option<String>,
 }
 
 impl GetQueuePositionsParams {
@@ -997,7 +997,7 @@ impl GetQueuePositionsParams {
 }
 
 /// Request body for creating an order group.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CreateOrderGroupRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub contracts_limit: Option<i64>,
@@ -1006,14 +1006,14 @@ pub struct CreateOrderGroupRequest {
 }
 
 /// Parameters for GET /portfolio/positions
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, Deserialize)]
 pub struct GetPositionsParams {
-    pub(crate) cursor: Option<String>,
-    pub(crate) limit: Option<i64>,
-    pub(crate) count_filter: Option<String>,
-    pub(crate) ticker: Option<String>,
-    pub(crate) event_ticker: Option<String>,
-    pub(crate) subaccount: Option<i32>,
+    pub cursor: Option<String>,
+    pub limit: Option<i64>,
+    pub count_filter: Option<String>,
+    pub ticker: Option<String>,
+    pub event_ticker: Option<String>,
+    pub subaccount: Option<i32>,
 }
 
 impl GetPositionsParams {
@@ -1076,14 +1076,14 @@ impl GetPositionsParams {
 }
 
 /// Parameters for GET /portfolio/settlements
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, Deserialize)]
 pub struct GetSettlementsParams {
-    pub(crate) limit: Option<i64>,
-    pub(crate) cursor: Option<String>,
-    pub(crate) ticker: Option<String>,
-    pub(crate) event_ticker: Option<String>,
-    pub(crate) min_ts: Option<i64>,
-    pub(crate) max_ts: Option<i64>,
+    pub limit: Option<i64>,
+    pub cursor: Option<String>,
+    pub ticker: Option<String>,
+    pub event_ticker: Option<String>,
+    pub min_ts: Option<i64>,
+    pub max_ts: Option<i64>,
 }
 
 impl GetSettlementsParams {
@@ -1146,15 +1146,15 @@ impl GetSettlementsParams {
 }
 
 /// Parameters for GET /portfolio/fills
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, Deserialize)]
 pub struct GetFillsParams {
-    pub(crate) ticker: Option<String>,
-    pub(crate) order_id: Option<String>,
-    pub(crate) min_ts: Option<i64>,
-    pub(crate) max_ts: Option<i64>,
-    pub(crate) limit: Option<i64>,
-    pub(crate) cursor: Option<String>,
-    pub(crate) subaccount: Option<i32>,
+    pub ticker: Option<String>,
+    pub order_id: Option<String>,
+    pub min_ts: Option<i64>,
+    pub max_ts: Option<i64>,
+    pub limit: Option<i64>,
+    pub cursor: Option<String>,
+    pub subaccount: Option<i32>,
 }
 
 impl GetFillsParams {
@@ -1225,7 +1225,7 @@ impl GetFillsParams {
 }
 
 /// Request body for creating a subaccount transfer.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SubaccountTransferRequest {
     pub client_transfer_id: String,
     pub from_subaccount: i32,
@@ -1234,10 +1234,10 @@ pub struct SubaccountTransferRequest {
 }
 
 /// Parameters for GET /portfolio/subaccounts/transfers
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, Deserialize)]
 pub struct GetSubaccountTransfersParams {
-    pub(crate) limit: Option<i64>,
-    pub(crate) cursor: Option<String>,
+    pub limit: Option<i64>,
+    pub cursor: Option<String>,
 }
 
 impl GetSubaccountTransfersParams {

@@ -76,26 +76,29 @@ impl<'a> SeriesResource<'a> {
     /// # Arguments
     ///
     /// * `series_ticker` - The series ticker (e.g., "INXD")
-    /// * `include_volume` - If true, includes total volume traded across all events in this series
+    /// * `params` - Query parameters. Use `GetSeriesByTickerParams::new()` to build.
     ///
     /// # Example
     ///
     /// ```ignore
-    /// let series = client.series().get_series_by_ticker("INXD", Some(true)).await?;
+    /// let params = GetSeriesByTickerParams::new().include_volume(true);
+    /// let series = client.series().get_series_by_ticker("INXD", params).await?;
     /// println!("Series: {}", series.series.title);
     /// ```
     pub async fn get_series_by_ticker(
         &self,
         series_ticker: &str,
-        include_volume: Option<bool>,
+        params: GetSeriesByTickerParams,
     ) -> Result<SingleSeriesResponse> {
+        let query_pairs = params.to_query_pairs();
+
         let mut request = self
             .client
             .http_client
             .get(format!("{}/series/{}", self.client.base_url, series_ticker));
 
-        if let Some(include) = include_volume {
-            request = request.query(&[("include_volume", include.to_string())]);
+        for (key, value) in query_pairs {
+            request = request.query(&[(key, value)]);
         }
 
         let response = request.send().await?;
