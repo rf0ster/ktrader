@@ -4,5 +4,3 @@
 //! and return custom types with only the required data.
 
 pub mod markets;
-
-pub use markets::{filter_markets, FilteredMarket, MarketsFilterParams};

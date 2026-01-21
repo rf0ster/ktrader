@@ -41,4 +41,3 @@ pub use resources::exchange::{
     AnnouncementsResponse, ExchangeStatus, FeeChangesResponse, GetFeeChangesParams,
     ScheduleResponse, UserDataTimestampResponse,
 };
-pub use resources::portfolio::PortfolioBalance;

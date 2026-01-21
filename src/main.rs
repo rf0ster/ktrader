@@ -5,7 +5,6 @@
 mod api;
 mod config;
 mod filters;
-mod handlers;
 mod kalshi;
 mod logger;
 mod state;

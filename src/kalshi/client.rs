@@ -2,8 +2,10 @@
 
 use reqwest::Client;
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use crate::kalshi::error::Result;
+use crate::logger::Logger;
 use crate::kalshi::resources::api_keys::ApiKeysResource;
 use crate::kalshi::resources::communications::CommunicationsResource;
 use crate::kalshi::resources::events::EventsResource;
@@ -48,6 +50,7 @@ pub struct KalshiClient {
     pub(crate) base_url: String,
     pub(crate) api_key: String,
     pub(crate) rsa_key_path: PathBuf,
+    pub(crate) logger: Option<Arc<dyn Logger>>,
 }
 
 impl KalshiClient {
@@ -68,7 +71,14 @@ impl KalshiClient {
             base_url: KALSHI_API_BASE_URL.to_string(),
             api_key,
             rsa_key_path,
+            logger: None,
         })
+    }
+
+    /// Sets a logger for debug output.
+    pub fn with_logger(mut self, logger: Arc<dyn Logger>) -> Self {
+        self.logger = Some(logger);
+        self
     }
 
     /// Creates a new Kalshi client configured for the demo environment.

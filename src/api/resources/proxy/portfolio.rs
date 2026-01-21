@@ -125,11 +125,40 @@ pub async fn create_order(
     State(state): State<AppState>,
     Json(request): Json<CreateOrderRequest>,
 ) -> Result<Json<CreateOrderResponse>, (StatusCode, String)> {
-    state
+    state.logger.debug(&format!(
+        "POST /portfolio/orders | ticker: {} | side: {} | action: {} | count: {:?} | yes_price: {:?} | no_price: {:?}",
+        request.ticker,
+        request.side,
+        request.action,
+        request.count,
+        request.yes_price,
+        request.no_price
+    ));
+
+    let result = state
         .kalshi_client
         .portfolio()
         .create_order(request)
-        .await
+        .await;
+
+    match &result {
+        Ok(response) => {
+            state.logger.debug(&format!(
+                "POST /portfolio/orders SUCCESS | order_id: {} | status: {:?} | fill_count: {}",
+                response.order.order_id,
+                response.order.status,
+                response.order.fill_count
+            ));
+        }
+        Err(e) => {
+            state.logger.debug(&format!(
+                "POST /portfolio/orders FAILED | error: {}",
+                e
+            ));
+        }
+    }
+
+    result
         .map(Json)
         .map_err(|e| (StatusCode::BAD_GATEWAY, format!("Kalshi API error: {}", e)))
 }
@@ -508,46 +537,22 @@ pub fn router() -> Router<AppState> {
     Router::new()
         // Balance
         .route("/balance", get(get_balance))
-        .route(
-            "/summary/total_resting_order_value",
-            get(get_resting_order_value),
-        )
-        // Orders
+        .route("/summary/total_resting_order_value", get(get_resting_order_value))
         .route("/orders", get(get_orders).post(create_order))
         .route("/orders/queue_positions", get(get_queue_positions))
-        .route(
-            "/orders/batched",
-            post(batch_create_orders).delete(batch_cancel_orders),
-        )
+        .route("/orders/batched", post(batch_create_orders).delete(batch_cancel_orders))
         .route("/orders/{order_id}", get(get_order).delete(cancel_order))
         .route("/orders/{order_id}/amend", post(amend_order))
         .route("/orders/{order_id}/decrease", post(decrease_order))
-        .route(
-            "/orders/{order_id}/queue_position",
-            get(get_order_queue_position),
-        )
-        // Order Groups
+        .route("/orders/{order_id}/queue_position", get(get_order_queue_position))
         .route("/order_groups", get(get_order_groups))
         .route("/order_groups/create", post(create_order_group))
-        .route(
-            "/order_groups/{order_group_id}",
-            get(get_order_group).delete(delete_order_group),
-        )
-        .route(
-            "/order_groups/{order_group_id}/reset",
-            put(reset_order_group),
-        )
-        // Positions
+        .route("/order_groups/{order_group_id}", get(get_order_group).delete(delete_order_group))
+        .route("/order_groups/{order_group_id}/reset",put(reset_order_group))
         .route("/positions", get(get_positions))
-        // Settlements
         .route("/settlements", get(get_settlements))
-        // Fills
         .route("/fills", get(get_fills))
-        // Subaccounts
-        .route(
-            "/subaccounts",
-            get(get_subaccounts).post(create_subaccount),
-        )
+        .route("/subaccounts", get(get_subaccounts).post(create_subaccount))
         .route("/subaccounts/balances", get(get_subaccount_balances))
         .route("/subaccounts/transfer", post(create_subaccount_transfer))
         .route("/subaccounts/transfers", get(get_subaccount_transfers))

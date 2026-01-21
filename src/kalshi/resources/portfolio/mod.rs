@@ -150,10 +150,32 @@ impl<'a> PortfolioResource<'a> {
     /// Creates a new order.
     pub async fn create_order(&self, request: CreateOrderRequest) -> Result<CreateOrderResponse> {
         let path = "/trade-api/v2/portfolio/orders";
+
+        if let Some(logger) = &self.client.logger {
+            logger.debug(&format!(
+                "KalshiClient::create_order | ticker: {} | side: {} | action: {} | count: {:?} | yes_price: {:?} | no_price: {:?}",
+                request.ticker,
+                request.side,
+                request.action,
+                request.count,
+                request.yes_price,
+                request.no_price
+            ));
+        }
+
         let auth = create_auth_headers(&self.client.api_key, &self.client.rsa_key_path, "POST", path)?;
 
+        let url = format!("{}/portfolio/orders", self.client.base_url);
+        if let Some(logger) = &self.client.logger {
+            logger.debug(&format!(
+                "KalshiClient::create_order | POST {} | timestamp: {}",
+                url,
+                auth.timestamp
+            ));
+        }
+
         let response = self.client.http_client
-            .post(format!("{}/portfolio/orders", self.client.base_url))
+            .post(&url)
             .header(AuthHeaders::KEY_HEADER, &auth.api_key)
             .header(AuthHeaders::TIMESTAMP_HEADER, &auth.timestamp)
             .header(AuthHeaders::SIGNATURE_HEADER, &auth.signature)
@@ -161,13 +183,38 @@ impl<'a> PortfolioResource<'a> {
             .send()
             .await?;
 
-        if !response.status().is_success() {
-            let status = response.status().as_u16();
-            let message = response.text().await.unwrap_or_default();
-            return Err(KalshiError::ApiError { status, message });
+        let status = response.status();
+        if let Some(logger) = &self.client.logger {
+            logger.debug(&format!(
+                "KalshiClient::create_order | response status: {}",
+                status
+            ));
         }
 
-        Ok(response.json().await?)
+        if !status.is_success() {
+            let status_code = status.as_u16();
+            let message = response.text().await.unwrap_or_default();
+            if let Some(logger) = &self.client.logger {
+                logger.debug(&format!(
+                    "KalshiClient::create_order FAILED | status: {} | message: {}",
+                    status_code,
+                    message
+                ));
+            }
+            return Err(KalshiError::ApiError { status: status_code, message });
+        }
+
+        let result: CreateOrderResponse = response.json().await?;
+        if let Some(logger) = &self.client.logger {
+            logger.debug(&format!(
+                "KalshiClient::create_order SUCCESS | order_id: {} | status: {:?} | fill_count: {}",
+                result.order.order_id,
+                result.order.status,
+                result.order.fill_count
+            ));
+        }
+
+        Ok(result)
     }
 
     /// Cancels an order.
